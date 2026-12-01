@@ -337,6 +337,7 @@ examples/                  PJ の見本（今は laravel-vue）
 
 ## 8. オーケストレーション（`/orchestrate`）
 `/orchestrate <タスク名>` で、spec から deliver までを各スキルの新しい会話で順に回す。人は質問に答えるだけ。中身は読まず、判断しない（skills/orchestrate）。
+- サブエージェントが返した質問は、人に聞く前に「調べる係」（読むだけの `Explore`、sonnet）に渡す。「今どうなっているか」はコードを開いて `file:line` 付きで答え、人には聞かずにお知らせだけ出す。「これからどうするか」と承認は人に聞く
 - spec・plan・debug・deliver はサブエージェント（作る側のモデル）、ac-matrix・ac-model・accept-test・ui-check はサブエージェント（審判側（軽い）のモデル）、ac-review はサブエージェント（審判側（重い）のモデル）。審判側はどちらも作る側と別のモデルにする。モデルの名前は orchestrate の「設定」に書く
 - build と build fix は `claude -p "/build auto <タスク名>" --settings .claude/headless-build.json --model <作る側>` で回す。§3 の deny は `--settings` で読ませたときだけ効き、サブエージェントには効かないため
 - サブエージェントは人と話せないので、各スキルの「オーケストレーターから呼ばれたとき」で、聞くことを「## 質問」の形で返す。「## 質問」には、問いのほかに、答えを書く下書きのパスと、問いの材料にした前提の表（内容と根拠の `file:line`）を付ける。オーケストレーターはその表をそのまま画面に出してから AskUserQuestion で聞き、答えを「## 人の答え」で次の会話に渡す
