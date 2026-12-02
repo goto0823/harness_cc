@@ -19,6 +19,7 @@ PJ ごとに違うこと（テストのコマンド、起動のしかた、ロ�
                                 /debug
 
 /replace <機能>（1 つの機能を、振る舞いを変えずに設計書どおりに作り直すとき。単体で回す）
+/explain <機能>（今の機能の仕様を 1 画面で知りたいとき。いつでも。コードは書かない）
 ```
 
 | スキル | やること | どのセッションで |
@@ -32,6 +33,7 @@ PJ ごとに違うこと（テストのコマンド、起動のしかた、ロ�
 | `/build` | plan の順に 1 ステップずつ red → green → 確認 → コミット。判断が要ったら止まる | 新しいセッション |
 | `/debug` | 再現テストで red を見て、根本原因を書いて止まり、「直して」で直す | 新しいセッション |
 | `/replace` | 設計書と機能のコード・テストを読み、スコープと改修案の差分をターミナルに出して討論する。決まったことを `docs/replace/<機能名>-replace.md` に書き、「改修して」のあとで md の順に直す。振る舞いは変えない。ほかのスキルを通さない | 人と対話 |
+| `/explain` | spec を軸に、今の動きをコードで `file:line` 付きで確かめ、1 つの機能の仕様を開発メンバー向けに 1 画面（本文 30 行ほど）でまとめて `docs/explain/<機能名>.md` に残す。spec とコードのズレは並べるだけで直さない。2 回目からは前回の app のコミットから変わったファイルだけ読み直す | 人と対話（ヘッドレスでも可） |
 | `/ui-check` | 動いている app を Playwright で開いて、画面の AC を確かめ、スクショを残す | 新しいセッション |
 | `/ac-review` | spec と plan に照らして採点し、`docs/review/` に書く。受け入れテストもここで回す。2 回目からは前回から増えた差分と前回の指摘を中心に読み、テストの出力は最後と落ちたところだけ読む | **build と別のモデル** |
 | `/deliver` | レビューが pass のものを、docs と app の PR にして出す | 人と対話 |
@@ -269,7 +271,7 @@ check-lib.sh の決まり:
 
 ## 5. docs のリポジトリ
 
-spec・plan・todo・review・debug・replace・受け入れテストは、app とは別の git リポジトリに置き、app の `docs/` に clone する。app の `.gitignore` で `/docs/` ごと無視する。
+spec・plan・todo・review・debug・replace・explain・受け入れテストは、app とは別の git リポジトリに置き、app の `docs/` に clone する。app の `.gitignore` で `/docs/` ごと無視する。
 
 ```
 docs/
@@ -280,6 +282,7 @@ docs/
   debug/<YYYY-MM-DD>-<短い名前>.md
   replace/<機能名>-replace.md（/replace。決めたことと進み具合）
   pm/<要望名>.md（/pm。タスクの一覧と、Backlog の課題キー）
+  explain/<機能名>.md（/explain。今の機能の仕様の説明と、spec とのズレ）
 ```
 
 - **git 操作の書き方。** スキル内の docs の git 操作は `(cd docs && git add <path> && git commit -m "...")` の形で書く。
@@ -320,7 +323,7 @@ README.md                  この説明
 install.sh                 app に入れる・更新する
 settings.json              いつでも禁止（app の .claude/settings.json へ）
 headless-build.json        build のときだけ禁止（app の .claude/ へ。PJ ごとに足す）
-skills/                    11 のスキル（app の .claude/skills/ へ。arch は設計書のテンプレートつき）
+skills/                    15 のスキル（app の .claude/skills/ へ。arch は設計書のテンプレートつき）
 scripts/accept.sh          受け入れテストを採点のときだけ回す（app の scripts/ へ）
 scripts/ac-matrix.sh       認可の表の枠を作り、埋めたものを確かめる（app の scripts/ へ）
 scripts/ac-model.sh        状態のモデルの枠を作り、Quint で回して確かめる（app の scripts/ へ）
